@@ -17,6 +17,7 @@ app.use("/api/users", require("./src/routes/userRoutes"));
 app.use("/api/questions", require("./src/routes/questionRoutes"));
 app.use("/api/quiz", require("./src/routes/quizRoutes"));
 app.use("/api/recommendations", require("./src/routes/recommendationRoutes"));
+app.use("/api/dsa", require("./src/routes/dsaRoutes"));
 
 // Health check route — just to confirm the server works
 app.get("/", (req, res) => {
