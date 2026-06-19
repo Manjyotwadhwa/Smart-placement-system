@@ -44,27 +44,34 @@ exports.addQuestion = async (req, res) => {
 // ─── GET ALL QUESTIONS (with filters) ────────────────────
 exports.getQuestions = async (req, res) => {
   try {
-    const { category, difficulty, tags } = req.query;
-
-    // Build filter object dynamically
+    const { category, difficulty, tags, company, limit } = req.query;
     let filter = {};
+
     if (category) filter.category = category;
     if (difficulty) filter.difficulty = difficulty;
-    if (tags) filter.tags = { $in: tags.split(",") };
 
-    const questions = await Question.find(filter)
-      .select("-options.isCorrect") // hide answers when listing
+    const tagFilters = [];
+    if (tags) tagFilters.push(...tags.split(","));
+    if (company) tagFilters.push(company);
+    if (tagFilters.length > 0) filter.tags = { $in: tagFilters };
+
+    let query = Question.find(filter)
+      .select("-options.isCorrect")
       .populate("createdBy", "name email");
+
+    if (limit) query = query.limit(Number(limit));
+
+    const questions = await query;
 
     res.status(200).json({
       count: questions.length,
+      filterApplied: filter,
       questions,
     });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
 // ─── GET SINGLE QUESTION ──────────────────────────────────
 exports.getQuestionById = async (req, res) => {
   try {
