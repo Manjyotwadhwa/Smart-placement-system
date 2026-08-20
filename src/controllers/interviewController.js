@@ -81,7 +81,9 @@ Ensure the JSON is syntactically valid — no trailing commas, all strings prope
           return res.status(429).json({ message: "Gemini API quota exceeded. Wait a few minutes (free tier resets quickly) or check your usage at aistudio.google.com." });
         }
         lastError = err.message;
-        console.error(`Attempt ${attempt} failed:`, err.message);
+       console.error("Status:", err.response?.status);
+        console.error("Response:", JSON.stringify(err.response?.data, null, 2));
+           console.error("Message:", err.message);
       }
     }
 
